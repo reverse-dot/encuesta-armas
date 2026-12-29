@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Encuesta de armas | Astralis Group</title>
+<meta name="description" content="Ayúdanos a elegir el nivel de detalle de las armas de nuestro próximo juego. Son 4 preguntas.">
+<meta name="theme-color" content="#121212">
+<link rel="icon" href="assets/mark.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,800&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="window">
+  <header class="titlebar">
+    <img src="assets/logo-astralis.webp" alt="Astralis Group" width="659" height="162">
+    <p id="progress-text" aria-live="polite"></p>
+  </header>
+  <div class="progress" aria-hidden="true"><i id="progress-bar"></i></div>
+  <div class="body">
+    <nav id="steps" aria-label="Preguntas"></nav>
+    <main id="main" tabindex="-1"></main>
+  </div>
+</div>
+
+<dialog id="viewer" aria-label="Vista ampliada">
+  <div class="viewer-bar">
+    <div id="viewer-views" class="segmented" role="group" aria-label="Vista"></div>
+    <button id="viewer-close" class="ghost" type="button">Cerrar</button>
+  </div>
+  <div id="viewer-stage"><img id="viewer-image" alt="" draggable="false"></div>
+  <div class="viewer-bar">
+    <div id="viewer-options" class="segmented" role="group" aria-label="Opción"></div>
+    <p>Toca la imagen para acercar</p>
+  </div>
+</dialog>
+
+<noscript><p class="noscript">Esta encuesta necesita JavaScript para funcionar.</p></noscript>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
