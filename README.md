@@ -16,8 +16,8 @@ Si cambias `Code.gs` después, usa **Administrar implementaciones > Editar > Nue
 
 ## Leer los resultados
 
-- **Resumen**: votos por variante en cada pregunta, y a cuántas personas no les gustó ninguna y por qué.
-- **Respuestas**: una fila por persona, con su nombre, votos, motivos y comentario.
+- **Resumen**: votos por variante en cada pregunta, a cuántas personas no les gustó ninguna y por qué, y qué opinan del efecto de eclipse.
+- **Respuestas**: una fila por persona, con su nombre, votos, motivos, comentario y opinión del efecto.
 
 Quien marca "Ninguna me gustó del todo" igual conserva sus votos: indican cuál le pareció mejor entre las cinco.
 
@@ -25,11 +25,15 @@ Cada persona ve las variantes en un orden aleatorio, con las letras de la A a la
 
 La página recuerda en el navegador que alguien ya respondió, pero eso no impide votar desde otro dispositivo.
 
-## Regenerar las imágenes
+## Regenerar las imágenes y las animaciones
 
-Requiere Python con Pillow. Las miniaturas se recortan automáticamente según lo que cambia entre variantes:
+Cada opción tiene tres vistas, y cada vista tiene su imagen y su animación (`clip1` a `clip3`). Las animaciones son MP4 en bucle: se ven como un GIF, con más colores y mucho menos peso. Solo se descargan cuando alguien elige "Animación".
 
-    python tools/build_images.py "ruta/a/estudio_armas"
+Requiere Python con Pillow y numpy, y ffmpeg. Parte de los cuadros filmados con `tools/web_weapons/totality/film.gd`, del repositorio del juego:
+
+    python tools/build_media.py "cuadros/menu" "cuadros/pelea"
+
+Las miniaturas se recortan automáticamente según lo que cambia entre variantes.
 
 ## Probar en local
 

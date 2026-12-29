@@ -14,7 +14,9 @@ const REASONS = {
   busy: 'Demasiado recargadas', plain: 'Les falta detalle', colors: 'No me gustan los colores',
   shape: 'No me gusta la forma', unreadable: 'No se distinguen bien en pelea', style: 'No va con el estilo del juego',
 };
-const HEADERS = ['Fecha', 'ID', 'Nombre', ...QUESTIONS, 'Ninguna le gustó', 'Motivos', 'Comentario', 'Orden mostrado'];
+// Opinion on the eclipse effect. Keys must match EFFECTS in app.js.
+const EFFECTS = { love: 'Me encanta', fine: 'Está bien', much: 'Es demasiado', bad: 'No me gusta' };
+const HEADERS = ['Fecha', 'ID', 'Nombre', ...QUESTIONS, 'Ninguna le gustó', 'Motivos', 'Comentario', 'Orden mostrado', 'Efecto de eclipse'];
 
 function doPost(e) {
   const lock = LockService.getScriptLock();
@@ -49,6 +51,7 @@ function toRow(data) {
   });
   const name = String(data.name || '').trim().slice(0, 40);
   if (!name) throw new Error('Missing name');
+  if (!Object.prototype.hasOwnProperty.call(EFFECTS, data.effect)) throw new Error('Invalid effect');
   const reasons = (data.dislikesAll === true && Array.isArray(data.reasons) ? data.reasons : [])
     .filter((key, i, all) => Object.prototype.hasOwnProperty.call(REASONS, key) && all.indexOf(key) === i)
     .map((key) => REASONS[key]);
@@ -56,7 +59,7 @@ function toRow(data) {
   // The leading "id-" and apostrophe keep Sheets from reading input as numbers or formulas.
   const shown = data.order.split('').map((key, i) => 'ABCDE'[i] + ' = ' + VARIANTS[key]).join(', ');
   return [new Date(), 'id-' + data.id, "'" + name, ...answers,
-    data.dislikesAll === true ? 'Sí' : 'No', reasons.join(', '), comment ? "'" + comment : '', shown];
+    data.dislikesAll === true ? 'Sí' : 'No', reasons.join(', '), comment ? "'" + comment : '', shown, EFFECTS[data.effect]];
 }
 
 function createAnswers(book) {
@@ -78,6 +81,10 @@ function updateSummary(book, answers) {
   table.push(pad('', ''), pad('Personas', rows.length), pad('Ninguna les gustó del todo', unhappy.length));
   Object.values(REASONS).forEach((reason) => {
     table.push(pad('Motivo: ' + reason, unhappy.filter((row) => row[QUESTIONS.length + 1].split(', ').includes(reason)).length));
+  });
+  const effects = answers.getRange(2, HEADERS.length, answers.getLastRow() - 1, 1).getValues();
+  Object.values(EFFECTS).forEach((name) => {
+    table.push(pad('Efecto de eclipse: ' + name, effects.filter((row) => row[0] === name).length));
   });
   const sheet = book.getSheetByName('Resumen') || book.insertSheet('Resumen');
   sheet.getRange(1, 1, table.length, table[0].length).setValues(table);

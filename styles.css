@@ -97,6 +97,8 @@ nav .done small, nav [aria-current] small { color: var(--gold); }
 
 main { padding: 20px 24px 24px; }
 .question { display: grid; gap: 14px; max-width: calc((100dvh - 220px) * 1.5); min-width: min(100%, 640px); margin-inline: auto; }
+.question-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 10px 20px; }
+.question-head > div:first-child { flex: 1 1 320px; }
 .question-head ol { display: flex; flex-wrap: wrap; gap: 4px 22px; margin: 8px 0 0; padding: 0; list-style: none; counter-reset: step; color: #d2d2d2; font-size: 15px; }
 .question-head li { counter-increment: step; }
 .question-head li::before { content: counter(step) "."; margin-right: 6px; color: var(--gold); font-weight: 600; }
@@ -105,8 +107,22 @@ main { padding: 20px 24px 24px; }
 .stage { display: grid; grid-template-columns: 990fr 296fr; grid-template-rows: 1fr 1fr; gap: 6px; aspect-ratio: 1292 / 600; }
 .panel { position: relative; padding: 0; border: 0; border-radius: 6px; overflow: hidden; background: #000; cursor: zoom-in; }
 .panel:first-child { grid-row: 1 / 3; }
-.panel img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
-.panel img.on { opacity: 1; }
+.panel img, .panel video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
+.panel img.on, .panel video.on.ready { opacity: 1; }
+/* A fight blow is small in a square panel: come closer to it. */
+[data-question$="pelea"] .panel:not(:first-child) video { transform: scale(1.45); transform-origin: 48% 62%; }
+.loading::after {
+  content: "Cargando…";
+  position: absolute;
+  right: 10px;
+  top: 10px;
+  padding: 5px 10px;
+  border-radius: 6px;
+  background: #161616e6;
+  color: var(--gold);
+  font-size: 13px;
+  font-weight: 500;
+}
 .panel span {
   position: absolute;
   left: 10px;
@@ -129,6 +145,7 @@ main { padding: 20px 24px 24px; }
 .option svg { display: none; position: absolute; right: 6px; bottom: 6px; width: 22px; height: 22px; padding: 3px; border-radius: 50%; background: #161616e6; fill: none; stroke: var(--gold); stroke-width: 3; }
 .option.seen svg { display: block; }
 .actions { display: flex; flex-direction: column; justify-content: center; gap: 8px; }
+#seen-count { color: var(--muted); font-size: 14px; text-align: center; }
 
 .primary, .ghost { min-height: 46px; padding: 10px 18px; border-radius: 8px; font-weight: 600; font-size: 15px; }
 .primary { border: 0; background: var(--action); color: #fff; }
@@ -144,6 +161,7 @@ main { padding: 20px 24px 24px; }
 .intro-art::after { content: ""; position: absolute; inset: 55% 0 0; background: linear-gradient(transparent, var(--window)); }
 .intro-copy { position: relative; display: grid; justify-items: start; gap: 16px; padding: 12px clamp(20px, 5vw, 64px) clamp(28px, 5vw, 56px); }
 .intro-copy p { max-width: 60ch; color: #cfcfcf; }
+.intro-copy .notice { padding: 10px 14px; border: 1px solid var(--gold); border-radius: 8px; color: var(--gold); font-size: 15px; }
 .intro-copy .primary { padding-inline: 32px; }
 .intro-copy h1 { overflow-wrap: anywhere; }
 #intro-form { display: grid; gap: 8px; width: 100%; max-width: 500px; }
@@ -165,6 +183,13 @@ main { padding: 20px 24px 24px; }
 .check small { display: block; color: var(--muted); font-size: 14px; font-weight: 400; }
 fieldset { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0 16px 16px; border: 0; }
 legend { padding: 0 0 10px; font-size: 15px; }
+#effect { display: grid; grid-template-columns: 240px minmax(0, 1fr); align-items: center; gap: 0 20px; padding: 0; }
+#effect legend { font-weight: 500; font-size: 16px; }
+.effect-clip { position: relative; aspect-ratio: 1172 / 896; border-radius: 8px; overflow: hidden; background: #000; }
+.effect-clip img, .effect-clip video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.effect-clip video { opacity: 0; }
+.effect-clip video.ready { opacity: 1; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chip { position: relative; display: block; cursor: pointer; }
 .chip input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
 .chip span { display: grid; place-items: center; min-height: 44px; padding: 8px 14px; border: 1px solid #4a4a4a; border-radius: 8px; background: var(--window); font-size: 14px; }
@@ -189,10 +214,12 @@ textarea { width: 100%; min-height: 96px; padding: 12px; border: 1px solid var(-
 #viewer::backdrop { background: #000d; }
 .viewer-bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 14px; padding: 10px 14px; }
 .viewer-bar p { color: var(--muted); font-size: 14px; }
-#viewer-stage { height: min(calc(100dvh - 170px), 76.7vw); overflow: hidden; background: #000; cursor: zoom-in; }
+#viewer-stage { position: relative; height: min(calc(100dvh - 170px), 76.7vw); overflow: hidden; background: #000; cursor: zoom-in; }
 #viewer-stage.zoomed { cursor: move; touch-action: none; }
-#viewer-image { width: 100%; height: 100%; object-fit: contain; user-select: none; }
-.zoomed #viewer-image { transform: scale(2.6); image-rendering: pixelated; }
+#viewer-image, #viewer-clip { width: 100%; height: 100%; object-fit: contain; user-select: none; }
+#viewer-clip { position: absolute; inset: 0; opacity: 0; }
+#viewer-clip.on.ready { opacity: 1; background: #000; }
+.zoomed #viewer-image, .zoomed #viewer-clip { transform: scale(2.6); image-rendering: pixelated; }
 .segmented { display: flex; gap: 3px; padding: 3px; border-radius: 9px; background: var(--ground); }
 .segmented button { min-width: 44px; min-height: 44px; padding: 6px 14px; border: 0; border-radius: 7px; background: none; font-size: 14px; font-weight: 500; }
 .segmented button:hover { background: var(--panel); }
@@ -217,7 +244,8 @@ textarea { width: 100%; min-height: 96px; padding: 12px; border: 1px solid var(-
     border-top: 1px solid var(--line);
   }
   .options { max-width: 620px; width: 100%; margin-inline: auto; }
-  .actions { flex-direction: row; }
+  .actions { flex-flow: row wrap; }
+  #seen-count { width: 100%; }
   .actions .primary { flex: 1; }
   .review { padding-bottom: 24px; }
 }
@@ -226,7 +254,14 @@ textarea { width: 100%; min-height: 96px; padding: 12px; border: 1px solid var(-
   .panel:first-child { grid-row: 1; grid-column: 1 / 3; }
   /* Larger thumbnails that scroll sideways; the cut-off one hints at the rest. */
   .options { grid-template-columns: repeat(5, 104px); width: auto; margin-inline: -16px; padding: 2px 16px; overflow-x: auto; scrollbar-width: none; }
+  #effect { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .chips { display: grid; grid-template-columns: 1fr 1fr; }
+  #modes { width: 100%; }
+  #modes button { flex: 1; }
   .picks { grid-template-columns: 1fr 1fr; }
+  /* Views and Close share the first row; the picture or clip switch gets its own. */
+  #viewer-modes { order: 1; width: 100%; }
+  #viewer-modes button { flex: 1; }
   #viewer-options { width: 100%; }
   #viewer-options button { flex: 1; }
   #viewer-options span { display: none; }
