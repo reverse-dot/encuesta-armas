@@ -1,3 +1,4 @@
+/** @OnlyCurrentDoc */
 /**
  * Receives survey answers and stores them in the Google Sheet this script is bound to.
  * Sheets are created on the first answer: "Respuestas" (one row per person)
